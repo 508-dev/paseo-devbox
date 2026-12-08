@@ -11,6 +11,8 @@ import {
   worktreeCommand,
 } from "./commands";
 
+import { saveAlias, savedAlias } from "./web";
+
 const inventoryMessages: Record<Exclude<WorkspaceInventory["status"], "ready">, string> = {
   workspace_unavailable: "This Paseo workspace is unavailable. Check the selected host and retry.",
   helper_missing:
@@ -36,7 +38,7 @@ function WorkspaceDetails({ theme, layout, host, workspaceId }: PluginWorkspaceP
   const load = useRpc(workspaceInventoryRpc);
   const [request, setRequest] = useState({ workspaceId });
   const [state, setState] = useState<LoadState>({ kind: "loading" });
-  const [computerId, setComputerId] = useState("");
+  const [computerId, setComputerId] = useState(() => savedAlias(host.id));
   const toast = useToast();
 
   useEffect(() => {
@@ -159,7 +161,10 @@ function WorkspaceDetails({ theme, layout, host, workspaceId }: PluginWorkspaceP
                 autoCapitalize="none"
                 autoCorrect={false}
                 maxLength={255}
-                onChangeText={setComputerId}
+                onChangeText={(value) => {
+                  setComputerId(value);
+                  saveAlias(host.id, value);
+                }}
                 placeholder="e.g. lab"
                 placeholderTextColor={palette.foregroundMuted}
                 style={{
