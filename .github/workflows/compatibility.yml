@@ -1,0 +1,47 @@
+name: Paseo compatibility
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "23 22 * * 0" # Monday 07:23 in Tokyo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  companion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        sdk: [locked, minimum, latest]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the SDK with its matching schema library
+        if: matrix.sdk != 'locked'
+        env:
+          SDK: ${{ matrix.sdk }}
+        run: |
+          if [ "$SDK" = minimum ]; then
+            SDK=$(node -p 'require("./paseo-plugin.json").requirements.paseo.match(/^>=(\d+\.\d+\.\d+)/)[1]')
+          else
+            SDK=$(npm view @getpaseo/plugin@latest version)
+          fi
+          ZOD=$(npm view "@getpaseo/plugin@$SDK" peerDependencies.zod)
+          npm install --ignore-scripts --save-dev --save-exact --no-audit --no-fund "@getpaseo/plugin@$SDK" "zod@$ZOD"
+      - run: npm ls @getpaseo/plugin zod --depth=0
+      - run: npm run typecheck
+      - run: npm test
+      - if: matrix.sdk == 'locked'
+        run: npm pack --ignore-scripts --dry-run

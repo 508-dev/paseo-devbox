@@ -16,6 +16,7 @@ export default function contribute(server: PluginServerContext) {
         lookupWorkspace(id, (cursor) =>
           paseo.workspaces.list({
             includeBackground: true,
+            filter: { query: id },
             page: { limit: 200, ...(cursor ? { cursor } : {}) },
           }),
         ),

@@ -158,6 +158,7 @@ test("unknown and malformed workspace selections stop before helper access", asy
   let reads = 0;
   for (const lookup of [
     async () => null,
+    async () => ({ ...paseoworkspace, scripts: null }),
     async () => ({ ...paseoworkspace, id: "wks_different" }),
     async () => ({ ...paseoworkspace, workspaceDirectory: "/../../outside" }),
     async () => ({ ...paseoworkspace, archivingAt: "now" }),

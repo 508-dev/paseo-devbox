@@ -62,7 +62,7 @@ interface WorkspaceSnapshot {
   readonly workspaceKind: string;
   readonly projectRootPath: string;
   readonly archivingAt?: string | null;
-  readonly scripts: readonly unknown[];
+  readonly scripts?: readonly unknown[] | null;
   readonly gitRuntime?: { readonly currentBranch?: string | null } | null;
 }
 
@@ -172,6 +172,7 @@ export async function lookupWorkspace(
   workspaceId: string,
   list: (cursor?: string) => Promise<WorkspacePage>,
 ): Promise<WorkspaceSnapshot | null> {
+  const seen = new Set<string>();
   let cursor: string | undefined;
   for (let page = 0; page < 3; page++) {
     const result = await list(cursor);
@@ -179,7 +180,8 @@ export async function lookupWorkspace(
     const matches = result.entries.filter((entry) => entry.id === workspaceId);
     if (matches.length) return matches.length === 1 ? (matches[0] ?? null) : null;
     const next = result.pageInfo.nextCursor;
-    if (!next || next === cursor) return null;
+    if (!next || seen.has(next)) return null;
+    seen.add(next);
     cursor = next;
   }
   return null;
@@ -244,6 +246,7 @@ async function loadWorkspaceInventory(
       !snapshot ||
       snapshot.id !== workspaceId ||
       snapshot.archivingAt ||
+      !Array.isArray(snapshot.scripts) ||
       (snapshot.workspaceKind === "worktree" &&
         snapshot.workspaceDirectory === snapshot.projectRootPath)
     ) {
