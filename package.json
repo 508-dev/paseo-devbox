@@ -1,6 +1,6 @@
 {
   "name": "@508-dev/paseo-devbox",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Find development services and open the same checkout from a Paseo workspace.",
@@ -27,7 +27,7 @@
     "test": "node --test client/*.test.ts server/*.test.ts"
   },
   "devDependencies": {
-    "@getpaseo/plugin": "0.15.4",
+    "@getpaseo/plugin": "0.20.2",
     "@types/node": "24.10.1",
     "@types/react": "19.2.0",
     "react": "19.2.3",
